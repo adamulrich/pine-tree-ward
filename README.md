@@ -69,6 +69,8 @@ Keep these column names unchanged:
 | Text | The item text shown to visitors. |
 | Link | Optional full web address. Leave blank when no link is needed. |
 
+For lesson rows, the optional `Instructor` and `Conducting` columns are shown with the lesson text when populated.
+
 The website only reads the published CSV feeds and never writes back to Google Sheets. No workbook or CSV snapshot is included in the production build.
 
 The elders quorum lesson schedule initially shows the next four current entries. The bulletin archive initially shows the four newest bulletin dates. Visitors can expand or collapse either list with its Show all button.

@@ -25,12 +25,17 @@ export function normalizeRows(rows, now = new Date(), options = {}) {
     .map((row) => {
       const text = String(row.Text ?? "").trim();
       const instructor = String(row.Instructor ?? "").trim();
+      const conducting = String(row.Conducting ?? "").trim();
+      const lessonLeaders = [
+        instructor && `Instructor: ${instructor}`,
+        conducting && `Conducting: ${conducting}`,
+      ].filter(Boolean);
       return {
         displayDate: parseDate(row["Display Date"]),
         expiresOn: parseDate(row["Expires On"]),
         title: String(row.Title ?? "").trim(),
-        text: options.includeInstructor && instructor
-          ? `Instructor: ${instructor} — ${text}`
+        text: options.includeInstructor && lessonLeaders.length
+          ? `${lessonLeaders.join(" — ")} — ${text}`
           : text,
         link: String(row.Link ?? "").trim(),
       };
