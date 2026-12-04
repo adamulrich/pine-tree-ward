@@ -48,6 +48,9 @@ test("combines an optional instructor with lesson text", () => {
   ], new Date(2026, 8, 1), { includeInstructor: true });
 
   assert.equal(items[0].text, "Instructor: Georgina — Lesson topic");
+  assert.equal(items[0].lessonText, "Lesson topic");
+  assert.equal(items[0].instructor, "Georgina");
+  assert.equal(items[0].conducting, "");
 });
 
 test("shows the scheduled conductor next to the instructor", () => {

@@ -37,6 +37,9 @@ export function normalizeRows(rows, now = new Date(), options = {}) {
         text: options.includeInstructor && lessonLeaders.length
           ? `${lessonLeaders.join(" — ")} — ${text}`
           : text,
+        lessonText: text,
+        instructor,
+        conducting,
         link: String(row.Link ?? "").trim(),
       };
     })

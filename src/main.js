@@ -44,7 +44,7 @@ const bulletinDateFormatter = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
 });
 
-function createItemCard(item) {
+function createItemCard(item, { includeInstructor = false } = {}) {
   const article = document.createElement("article");
   article.className = "item-card";
 
@@ -59,9 +59,25 @@ function createItemCard(item) {
     body.append(time);
   }
 
+  if (includeInstructor && item.conducting) {
+    const conducting = document.createElement("p");
+    conducting.className = "item-conducting";
+    conducting.textContent = `Conducting: ${item.conducting}`;
+    body.append(conducting);
+  }
+
   const text = document.createElement("p");
   text.className = "item-text";
-  text.textContent = item.text;
+  if (includeInstructor) {
+    const lessonText = item.lessonText ?? item.text;
+    text.textContent = item.instructor && lessonText
+      ? `Instructor: ${item.instructor} — ${lessonText}`
+      : item.instructor
+        ? `Instructor: ${item.instructor}`
+        : lessonText;
+  } else {
+    text.textContent = item.text;
+  }
   body.append(text);
   article.append(body);
 
@@ -124,10 +140,10 @@ function renderSection(config, rows) {
 
   if (config.toggle) {
     setupExpandableList(config.toggle, items.length, "lessons", (count) => {
-      target.replaceChildren(...items.slice(0, count).map(createItemCard));
+      target.replaceChildren(...items.slice(0, count).map((item) => createItemCard(item, config)));
     });
   } else {
-    target.replaceChildren(...items.map(createItemCard));
+    target.replaceChildren(...items.map((item) => createItemCard(item, config)));
   }
 }
 
