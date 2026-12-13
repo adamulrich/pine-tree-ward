@@ -4,6 +4,7 @@ import { bulletinDate, groupBulletins } from "./bulletins.js";
 import { normalizeNewsletters } from "./newsletters.js";
 import { normalizeScheduleRows, scheduleHeaders } from "./schedule.js";
 import { currentComeFollowMeLesson, splitLessonTitle } from "./come-follow-me.js";
+import { normalizeZoomRows, zoomJoinUrl } from "./zoom.js";
 
 const sections = [
   {
@@ -30,6 +31,7 @@ const sections = [
 
 const scheduleUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRBCs8631vmwVW7lFBpljj9qe6jX1ixsyBTQMGzymRQJzipcmEIJB1-fEtiFjFZkc_c4RsK88vPLclH/pub?gid=97794274&single=true&output=csv";
 const bannerUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRBCs8631vmwVW7lFBpljj9qe6jX1ixsyBTQMGzymRQJzipcmEIJB1-fEtiFjFZkc_c4RsK88vPLclH/pub?gid=1494821455&single=true&output=csv";
+const zoomUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRBCs8631vmwVW7lFBpljj9qe6jX1ixsyBTQMGzymRQJzipcmEIJB1-fEtiFjFZkc_c4RsK88vPLclH/pub?gid=1028500945&single=true&output=csv";
 const compactListSize = 4;
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -455,6 +457,59 @@ function renderComeFollowMe(now = new Date()) {
   target.setAttribute("aria-busy", "false");
 }
 
+function renderZoom(rows) {
+  const target = document.getElementById("online-sacrament-content");
+  const code = normalizeZoomRows(rows ?? []);
+
+  if (!code) {
+    target.setAttribute("aria-busy", "false");
+    showMessage(target, "The online sacrament meeting code is not available.");
+    return;
+  }
+
+  const article = document.createElement("article");
+  article.className = "item-card zoom-card";
+
+  const body = document.createElement("div");
+  body.className = "item-body";
+
+  const label = document.createElement("p");
+  label.className = "zoom-code-label";
+  label.textContent = "Enter this meeting code in Zoom";
+
+  const visibleCode = document.createElement("code");
+  visibleCode.className = "zoom-code";
+  visibleCode.textContent = code;
+
+  body.append(label, visibleCode);
+
+  const link = document.createElement("a");
+  link.className = "item-link";
+  link.href = zoomJoinUrl(code);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Open Zoom with this meeting code";
+  link.setAttribute("aria-label", "Open Zoom with the sacrament meeting code");
+
+  article.append(body, link);
+  target.replaceChildren(article);
+  target.setAttribute("aria-busy", "false");
+}
+
+async function loadZoom() {
+  const target = document.getElementById("online-sacrament-content");
+
+  try {
+    const response = await fetch(zoomUrl, { cache: "no-store", credentials: "omit" });
+    if (!response.ok) throw new Error(`Zoom request failed with ${response.status}`);
+    renderZoom(parseCsv(await response.text(), ["Sacrament Meeting Code"]));
+  } catch (error) {
+    console.error("Could not load online sacrament meeting", error);
+    target.setAttribute("aria-busy", "false");
+    showMessage(target, "Online sacrament meeting information is temporarily unavailable.", true);
+  }
+}
+
 async function loadSchedule() {
   const target = document.getElementById("schedule-list");
 
@@ -593,7 +648,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 renderComeFollowMe();
-Promise.all([...sections.map(loadSection), loadSchedule(), loadNewsletters(), loadBanner()]);
+Promise.all([...sections.map(loadSection), loadSchedule(), loadZoom(), loadNewsletters(), loadBanner()]);
 setupInstallExperience();
 
 if ("serviceWorker" in navigator && import.meta.env.PROD) {

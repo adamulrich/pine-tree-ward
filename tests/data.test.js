@@ -6,6 +6,7 @@ import { bulletinDate, groupBulletins } from "../src/bulletins.js";
 import { normalizeNewsletters } from "../src/newsletters.js";
 import { nextOccurrence, normalizeScheduleRows, scheduleHeaders } from "../src/schedule.js";
 import { currentComeFollowMeLesson, isoWeek, splitLessonTitle } from "../src/come-follow-me.js";
+import { normalizeZoomRows, zoomJoinUrl } from "../src/zoom.js";
 
 test("parses spreadsheet dates", () => {
   assert.equal(parseDate("09/13/2026").getFullYear(), 2026);
@@ -189,6 +190,15 @@ test("ignores malformed recurring schedule rows", () => {
     Title: "Bad event", Description: "", Frequency: "Monthly", "Week of Month": "", "Day of Week": "Saturday", Time: "10:30 AM", "Starts On": "", "Expires On": "", Link: "",
   }];
   assert.deepEqual(normalizeScheduleRows(rows), []);
+});
+
+test("reads the sacrament meeting code and builds a Zoom join link", () => {
+  const code = normalizeZoomRows([
+    { "Sacrament Meeting Code": "123 456 7890" },
+  ]);
+
+  assert.equal(code, "123 456 7890");
+  assert.equal(zoomJoinUrl(code), "https://zoom.us/j/1234567890");
 });
 
 test("selects the Come, Follow Me lesson for the current Monday-through-Sunday week", () => {

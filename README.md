@@ -54,11 +54,12 @@ The same Apps Script also watches for PDF attachments sent by `adam.ulrich@live.
 
 ## Update site content
 
-The published Google spreadsheet contains three sheets:
+The published Google spreadsheet contains these content sheets:
 
 - `Announcements`
 - `Service Opportunities`
 - `Lesson Schedule`
+- `Zoom`
 
 Keep these column names unchanged:
 
@@ -77,9 +78,9 @@ The elders quorum lesson schedule initially shows the next four current entries.
 
 ## Google Sheets data
 
-The three published CSV URLs are configured in `src/main.js`. They correspond to `Announcements`, `Service Opportunities`, and `Lesson Schedule`.
+The published CSV feeds are configured in `src/main.js`. The `Zoom` section reads the published `Zoom` tab and its `Sacrament Meeting Code` column.
 
-Each published sheet must keep these column names unchanged. Google Sheets updates are loaded directly by visitors, so content changes do not require a new website deployment. Google may take a few minutes to update a published CSV feed.
+Each published sheet must keep these column names unchanged. The `Zoom` tab should contain a `Sacrament Meeting Code` column and must be included in the published spreadsheet. Google Sheets updates are loaded directly by visitors, so content changes do not require a new website deployment. Google may take a few minutes to update a published CSV feed.
 
 ## Run locally
 
